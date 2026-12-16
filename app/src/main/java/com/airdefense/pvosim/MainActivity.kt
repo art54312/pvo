@@ -12,6 +12,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.Surface
+import android.view.SurfaceHolder
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -57,7 +58,11 @@ class MainActivity : Activity() {
             renderer = GameRenderer { status, points, fps -> ui.post { updateTelemetry(status, points, fps) } }
             setRenderer(renderer)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-            setFrameRate(120f, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE)
+            holder.addCallback(object : SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: SurfaceHolder) { holder.surface.setFrameRate(120f, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE) }
+                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+                override fun surfaceDestroyed(holder: SurfaceHolder) = Unit
+            })
             setOnTouchListener(object : View.OnTouchListener {
                 private var x = 0f; private var y = 0f; private var moved = false
                 override fun onTouch(v: View, e: MotionEvent): Boolean {
