@@ -42,7 +42,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null
+          for i in {1..30}; do printf 'y\n'; done > "$RUNNER_TEMP/android-licenses.txt"
+          sdkmanager --licenses < "$RUNNER_TEMP/android-licenses.txt" >/dev/null
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Configure persistent release signing (optional)
         if: ${{ env.PVO_KEYSTORE_B64 != '' }}
