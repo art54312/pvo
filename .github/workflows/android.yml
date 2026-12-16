@@ -65,8 +65,9 @@ jobs:
           set -euo pipefail
           BUILD_LOG="$RUNNER_TEMP/gradle-build.log"
           if ! ./gradlew --no-daemon --stacktrace clean assembleRelease >"$BUILD_LOG" 2>&1; then
-            EXCERPT="$(tail -n 70 "$BUILD_LOG" | tr '\n' ' ' | cut -c1-6500)"
-            echo "::error::Gradle build failed. Tail of build output: $EXCERPT"
+            DIAGNOSTICS="$(grep -E '(^e: |: error:| error:|What went wrong|FAILED)' "$BUILD_LOG" | tail -n 35 | tr '\n' ' ' | cut -c1-4000 || true)"
+            EXCERPT="$(tail -n 24 "$BUILD_LOG" | tr '\n' ' ' | cut -c1-2500)"
+            echo "::error::Gradle build failed. Diagnostics: $DIAGNOSTICS. Tail: $EXCERPT"
             exit 1
           fi
       - name: Verify APK signature and application label
