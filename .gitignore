@@ -1,0 +1,11 @@
+.gradle/
+local.properties
+.idea/
+*.iml
+**/build/
+.DS_Store
+PantsirS1M.apk
+PantsirS1M_Android.zip
+keystore/
+*.jks
+*.keystore

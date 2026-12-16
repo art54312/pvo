@@ -1,0 +1,67 @@
+name: Android APK
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Configure persistent release signing (optional)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PVO_STORE_PASSWORD: ${{ secrets.PVO_STORE_PASSWORD }}
+          PVO_KEY_ALIAS: ${{ secrets.PVO_KEY_ALIAS }}
+          PVO_KEY_PASSWORD: ${{ secrets.PVO_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/pvo-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          {
+            echo "PVO_KEYSTORE=$KEYSTORE"
+            echo "PVO_STORE_PASSWORD=$PVO_STORE_PASSWORD"
+            echo "PVO_KEY_ALIAS=$PVO_KEY_ALIAS"
+            echo "PVO_KEY_PASSWORD=$PVO_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      - name: Build and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon clean assembleRelease
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Симулятор ПВО'"
+          cp "$APK" PantsirS1M.apk
+          zip -qr PantsirS1M_Android.zip . -x '.git/*' '.gradle/*' '*/build/*' 'local.properties' 'PantsirS1M_Android.zip'
+          test -s PantsirS1M.apk
+          test -s PantsirS1M_Android.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PantsirS1M-Android
+          path: |
+            PantsirS1M.apk
+            PantsirS1M_Android.zip
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(pvosim LANGUAGES CXX)
+add_library(pvosim SHARED AirDefenseEngine.cpp EngineBridge.cpp)
+target_compile_features(pvosim PRIVATE cxx_std_17)
+target_compile_options(pvosim PRIVATE -O3 -Wall -Wextra -Wno-unused-parameter)
+find_library(log-lib log)
+find_library(gles-lib GLESv3)
+target_link_libraries(pvosim ${log-lib} ${gles-lib})
