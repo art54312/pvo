@@ -56,7 +56,7 @@ class MainActivity : Activity() {
             renderer = GameRenderer { status, points, fps -> ui.post { updateTelemetry(status, points, fps) } }
             setRenderer(renderer)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-            setFrameRate(120f, View.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE)
+            setFrameRate(120f, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE)
             setOnTouchListener(object : View.OnTouchListener {
                 private var x = 0f; private var y = 0f; private var moved = false
                 override fun onTouch(v: View, e: MotionEvent): Boolean {

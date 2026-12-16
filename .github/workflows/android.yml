@@ -59,16 +59,24 @@ jobs:
             echo "PVO_KEY_ALIAS=$PVO_KEY_ALIAS"
             echo "PVO_KEY_PASSWORD=$PVO_KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-      - name: Build and package
+      - name: Assemble release APK
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon clean assembleRelease
+          ./gradlew --no-daemon --stacktrace clean assembleRelease
+      - name: Verify APK signature and application label
+        shell: bash
+        run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "application-label:'Симулятор ПВО'"
-          cp "$APK" PantsirS1M.apk
+      - name: Create deliverables
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/release/app-release.apk PantsirS1M.apk
           zip -qr PantsirS1M_Android.zip . -x '.git/*' '.gradle/*' '*/build/*' 'local.properties' 'PantsirS1M_Android.zip'
           test -s PantsirS1M.apk
           test -s PantsirS1M_Android.zip
