@@ -10,7 +10,7 @@
 ./scripts/build-package.sh
 ```
 
-Скрипт создаёт `PantsirS1M.apk` и `PantsirS1M_Android.zip` в корне. CI проверяет APK-подпись и публикует оба файла как GitHub Actions Artifact.
+Скрипт создаёт `PantsirS1M.apk` и `PantsirS1M_Android.zip` в корне. CI проверяет APK-подпись, публикует оба файла как GitHub Actions Artifact и прикладывает проверенные сборки к текущей ветке репозитория.
 
 По умолчанию release APK подписывается debug-ключом и годится для установки/проверки, но не для обновления существующей установки другим CI runner. Настройте постоянный keystore в Actions Secrets для подписывания ключом выпуска; секреты/ключи в git не добавлять.
 
