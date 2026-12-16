@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Bundle
+import android.opengl.GLSurfaceView
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
